@@ -3,6 +3,8 @@ import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { GearListPage } from './pages/GearListPage';
 import { GearDetailPage } from './pages/GearDetailPage';
+import { ComparePage } from './pages/ComparePage';
+import { AdvisorPage } from './pages/AdvisorPage';
 import { TechniqueListPage } from './pages/TechniqueListPage';
 import { TechniqueDetailPage } from './pages/TechniqueDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -17,6 +19,12 @@ export const App = () => {
     }
     if (path.startsWith('/gears/')) {
       return { title: 'Spesifikasi Gear', showBack: true };
+    }
+    if (path === '/compare') {
+      return { title: 'Bandingkan Gear', subtitle: 'Komparasi spek raket & sepatu' };
+    }
+    if (path === '/advisor') {
+      return { title: 'Rekomendasi Gear', subtitle: 'Saran raket & tarikan senar' };
     }
     if (path === '/techniques') {
       return { title: 'Drill Teknik', subtitle: 'Footwork & pukulan lapangan' };
@@ -40,6 +48,8 @@ export const App = () => {
           <Route path="/" element={<Navigate to="/gears" replace />} />
           <Route path="/gears" element={<GearListPage />} />
           <Route path="/gears/:id" element={<GearDetailPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/advisor" element={<AdvisorPage />} />
           <Route path="/techniques" element={<TechniqueListPage />} />
           <Route path="/techniques/:id" element={<TechniqueDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
