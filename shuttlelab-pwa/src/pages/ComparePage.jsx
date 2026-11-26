@@ -138,11 +138,11 @@ export const ComparePage = () => {
         {/* Column 1 */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="w-full aspect-square bg-slate-100 rounded-xl overflow-hidden mb-2">
+            <div className="w-full aspect-square bg-white border border-slate-100 rounded-xl overflow-hidden mb-2">
               <img
                 src={gear1?.image_url || '/images/placeholder-gear.svg'}
                 alt={gear1?.name || 'Gear 1'}
-                className="w-full h-full object-cover"
+                className="w-full h-full bg-white object-contain p-2"
                 onError={(e) => {
                   e.target.src = '/images/placeholder-gear.svg';
                 }}
@@ -172,11 +172,11 @@ export const ComparePage = () => {
         {/* Column 2 */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="w-full aspect-square bg-slate-100 rounded-xl overflow-hidden mb-2">
+            <div className="w-full aspect-square bg-white border border-slate-100 rounded-xl overflow-hidden mb-2">
               <img
                 src={gear2?.image_url || '/images/placeholder-gear.svg'}
                 alt={gear2?.name || 'Gear 2'}
-                className="w-full h-full object-cover"
+                className="w-full h-full bg-white object-contain p-2"
                 onError={(e) => {
                   e.target.src = '/images/placeholder-gear.svg';
                 }}

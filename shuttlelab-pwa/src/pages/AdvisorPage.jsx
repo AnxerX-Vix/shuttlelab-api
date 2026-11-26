@@ -61,6 +61,7 @@ export const AdvisorPage = () => {
       filtered = gears.filter(
         (g) =>
           g.balance_point?.toLowerCase().includes('head-heavy') ||
+          g.balance_point?.toLowerCase().includes('head heavy') ||
           g.name?.toLowerCase().includes('astrox') ||
           g.name?.toLowerCase().includes('ryuga')
       );
@@ -68,20 +69,26 @@ export const AdvisorPage = () => {
       filtered = gears.filter(
         (g) =>
           g.balance_point?.toLowerCase().includes('even') ||
-          g.name?.toLowerCase().includes('aeronaut') ||
-          g.name?.toLowerCase().includes('power cushion')
+          g.name?.toLowerCase().includes('aeronaut')
       );
     } else if (playstyle === 'Kecepatan') {
       filtered = gears.filter(
         (g) =>
           g.balance_point?.toLowerCase().includes('head-light') ||
+          g.balance_point?.toLowerCase().includes('head light') ||
           g.name?.toLowerCase().includes('nanoflare') ||
-          g.name?.toLowerCase().includes('light')
+          g.name?.toLowerCase().includes('turbo')
       );
     }
 
     if (!filtered.length) {
-      filtered = gears.filter((g) => g.categories?.slug === 'racket' || !g.category_id);
+      filtered = gears.filter(
+        (g) =>
+          g.categories?.slug?.toLowerCase().includes('racket') ||
+          g.categories?.name?.toLowerCase().includes('racket') ||
+          g.categories?.name?.toLowerCase().includes('raket') ||
+          !g.category_id
+      );
     }
     return filtered.length ? filtered : gears;
   };

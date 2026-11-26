@@ -35,8 +35,8 @@ export const BottomNav = () => {
           >
             <div className="relative">
               <Icon size={18} strokeWidth={2.3} />
-              {badge !== null && (
-                <span className="absolute -top-1 -right-2 bg-emerald-600 text-white text-[8px] font-extrabold rounded-full h-3 min-w-[12px] px-0.5 flex items-center justify-center shadow-xs">
+              {typeof badge === 'number' && badge > 0 && (
+                <span className="absolute -top-1 -right-2 bg-emerald-600 text-white text-[8px] font-extrabold rounded-full h-3.5 min-w-[14px] px-1 flex items-center justify-center shadow-xs">
                   {badge}
                 </span>
               )}

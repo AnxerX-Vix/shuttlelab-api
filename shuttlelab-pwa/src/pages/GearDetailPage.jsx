@@ -118,7 +118,7 @@ export const GearDetailPage = () => {
         <img
           src={gear.image_url || '/images/placeholder-gear.svg'}
           alt={gear.name}
-          className="w-full h-full object-cover rounded-xl"
+          className="w-full h-full bg-white object-contain p-2 rounded-xl"
           onError={(e) => {
             e.target.src = '/images/placeholder-gear.svg';
           }}

@@ -18,11 +18,11 @@ export const GearCard = ({ gear }) => {
       className="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-xs hover:border-slate-300 active:scale-[0.98] transition-all duration-150 flex flex-col justify-between group"
     >
       <div>
-        <div className="relative w-full aspect-square bg-slate-100 rounded-xl overflow-hidden mb-2">
+        <div className="relative w-full aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
           <img
             src={gear.image_url || '/images/placeholder-gear.svg'}
             alt={gear.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full bg-white object-contain p-2 group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
             onError={(e) => {
               e.target.src = '/images/placeholder-gear.svg';
