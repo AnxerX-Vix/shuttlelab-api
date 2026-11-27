@@ -1,11 +1,13 @@
 import { supabase } from '../config/supabaseClient.js';
 
 export const findAllGears = async ({ category, search } = {}) => {
+  // Join tabel gears dengan categories berdasarkan category_id
   let query = supabase
     .from('gears')
     .select('*, categories(id, name, slug)')
     .order('id', { ascending: true });
 
+  // Filter berdasarkan ID numerik atau slug kategori memakai inner join
   if (category) {
     if (!isNaN(category)) {
       query = query.eq('category_id', Number(category));
@@ -18,6 +20,7 @@ export const findAllGears = async ({ category, search } = {}) => {
     }
   }
 
+  // Filter pencarian nama produk secara case-insensitive
   if (search) {
     query = query.ilike('name', `%${search}%`);
   }
@@ -28,6 +31,7 @@ export const findAllGears = async ({ category, search } = {}) => {
 };
 
 export const findGearById = async (id) => {
+  // Ambil satu baris data gear lengkap dengan relasi kategorinya
   const { data, error } = await supabase
     .from('gears')
     .select('*, categories(id, name, slug)')
@@ -39,6 +43,7 @@ export const findGearById = async (id) => {
 };
 
 export const insertGear = async (gearData) => {
+  // Simpan data gear baru dan kembalikan hasil berikut kategorinya
   const { data, error } = await supabase
     .from('gears')
     .insert([gearData])
@@ -50,6 +55,7 @@ export const insertGear = async (gearData) => {
 };
 
 export const updateGearById = async (id, gearData) => {
+  // Perbarui kolom gear target berdasarkan ID
   const { data, error } = await supabase
     .from('gears')
     .update(gearData)
@@ -62,6 +68,7 @@ export const updateGearById = async (id, gearData) => {
 };
 
 export const deleteGearById = async (id) => {
+  // Hapus permanen baris data gear berdasarkan ID
   const { data, error } = await supabase
     .from('gears')
     .delete()

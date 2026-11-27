@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, Footprints } from 'lucide-react';
+import { parseImageList } from '../utils/mediaHelper';
 
 export const TechniqueCard = ({ technique }) => {
   const getDifficultyBadge = (difficulty) => {
@@ -31,7 +32,7 @@ export const TechniqueCard = ({ technique }) => {
       <div className="flex gap-3 items-start">
         <div className="w-20 h-20 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-slate-200/80">
           <img
-            src={technique.image_url || '/images/placeholder-technique.svg'}
+            src={parseImageList(technique, '/images/placeholder-technique.svg')[0]}
             alt={technique.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             onError={(e) => {

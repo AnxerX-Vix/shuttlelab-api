@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabaseClient.js';
 
 export const findAllCategories = async () => {
+  // Ambil seluruh kategori gear untuk chip filter frontend
   const { data, error } = await supabase
     .from('categories')
     .select('*')
@@ -11,6 +12,7 @@ export const findAllCategories = async () => {
 };
 
 export const findCategoryById = async (id) => {
+  // Ambil detail satu kategori berdasarkan ID
   const { data, error } = await supabase
     .from('categories')
     .select('*')

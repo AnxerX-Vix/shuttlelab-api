@@ -5,8 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   plugins: [
     react(),
+    // Konfigurasi Service Worker dan Web Manifest agar PWA siap di-install
     VitePWA({
       registerType: 'autoUpdate',
+      // Daftar aset statis lokal yang di-precache untuk mode offline
       includeAssets: [
         'favicon.svg',
         'pwa-192x192.png',
@@ -26,6 +28,7 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         orientation: 'portrait',
+        // Ikon PNG resolusi wajib agar Chrome Android memunculkan opsi Install App
         icons: [
           {
             src: 'pwa-192x192.png',

@@ -1,17 +1,22 @@
-import { useState, useEffect } from 'react';
-import { Search, AlertCircle, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Search, AlertCircle, RefreshCw, SlidersHorizontal, Plus, ArrowUpDown } from 'lucide-react';
 import { fetchCategories, fetchGears } from '../api/apiClient';
 import { GearCard } from '../components/GearCard';
 import { GearGridSkeleton } from '../components/SkeletonLoader';
+import { GearFormModal } from '../components/GearFormModal';
+import { parsePriceNumber } from '../utils/mediaHelper';
 
 export const GearListPage = () => {
   const [categories, setCategories] = useState([]);
   const [gears, setGears] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('default');
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Ambil daftar kategori sekali saat halaman pertama dibuka
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -24,6 +29,7 @@ export const GearListPage = () => {
     loadCategories();
   }, []);
 
+  // Ambil katalog gear sesuai filter kategori dan kata kunci aktif
   const loadGears = async () => {
     setLoading(true);
     setError(null);
@@ -44,6 +50,7 @@ export const GearListPage = () => {
     }
   };
 
+  // Debounce 200ms agar pencarian tidak menembak API tiap ketikan
   useEffect(() => {
     const timeout = setTimeout(() => {
       loadGears();
@@ -51,32 +58,58 @@ export const GearListPage = () => {
     return () => clearTimeout(timeout);
   }, [selectedCategory, searchQuery]);
 
+  // Urutkan daftar gear di sisi klien sesuai pilihan user
+  const sortedGears = useMemo(() => {
+    const copy = [...gears];
+    switch (sortBy) {
+      case 'name-asc':
+        return copy.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      case 'name-desc':
+        return copy.sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+      case 'price-asc':
+        return copy.sort((a, b) => parsePriceNumber(a.price_range) - parsePriceNumber(b.price_range));
+      case 'price-desc':
+        return copy.sort((a, b) => parsePriceNumber(b.price_range) - parsePriceNumber(a.price_range));
+      default:
+        return copy;
+    }
+  }, [gears, sortBy]);
+
   return (
     <div className="space-y-3.5">
-      {/* Search Input Bar */}
-      <div className="relative">
-        <Search
-          size={16}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-        />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Cari raket, seri, atau sepatu..."
-          className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all shadow-xs"
-        />
-        {searchQuery && (
-          <button
-            onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-slate-700"
-          >
-            ✕
-          </button>
-        )}
+      {/* Baris pencarian produk dan tombol tambah gear */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari raket, seri, atau sepatu..."
+            className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all shadow-xs"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-slate-700"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex items-center gap-1 bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold hover:bg-emerald-800 active:scale-95 transition-all shadow-xs shrink-0"
+        >
+          <Plus size={14} strokeWidth={2.5} />
+          <span>Tambah Gear</span>
+        </button>
       </div>
 
-      {/* Horizontal Category Filter Chips */}
+      {/* Barisan chip filter kategori horizontal */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-4 px-4 scrollbar-none">
         <button
           onClick={() => setSelectedCategory('all')}
@@ -103,7 +136,7 @@ export const GearListPage = () => {
         ))}
       </div>
 
-      {/* Main Grid Section */}
+      {/* Render state error, skeleton loading, empty state, atau grid katalog */}
       {error ? (
         <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
           <AlertCircle size={24} className="text-rose-600 mx-auto mb-1.5" />
@@ -119,7 +152,7 @@ export const GearListPage = () => {
         </div>
       ) : loading ? (
         <GearGridSkeleton />
-      ) : gears.length === 0 ? (
+      ) : sortedGears.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs">
           <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-2 text-slate-400">
             <SlidersHorizontal size={18} />
@@ -140,18 +173,42 @@ export const GearListPage = () => {
         </div>
       ) : (
         <div>
-          <div className="flex items-center justify-between mb-2">
+          {/* Info jumlah produk dan dropdown pengurutan */}
+          <div className="flex items-center justify-between gap-2 mb-2.5">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              {gears.length} Gear Tersedia
+              {sortedGears.length} Gear Tersedia
             </span>
+            <div className="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 shadow-2xs">
+              <ArrowUpDown size={12} className="text-slate-400" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Urutkan gear"
+                className="bg-transparent text-[11px] font-bold text-slate-700 focus:outline-none"
+              >
+                <option value="default">Urutkan: Default</option>
+                <option value="name-asc">Nama: A - Z (Asc)</option>
+                <option value="name-desc">Nama: Z - A (Desc)</option>
+                <option value="price-asc">Harga: Termurah (Asc)</option>
+                <option value="price-desc">Harga: Termahal (Desc)</option>
+              </select>
+            </div>
           </div>
+
           <div className="grid grid-cols-2 gap-2.5">
-            {gears.map((gear) => (
+            {sortedGears.map((gear) => (
               <GearCard key={gear.id} gear={gear} />
             ))}
           </div>
         </div>
       )}
+
+      <GearFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={loadGears}
+        categories={categories}
+      />
     </div>
   );
 };

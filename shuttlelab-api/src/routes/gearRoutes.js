@@ -9,6 +9,7 @@ import {
 
 const router = express.Router();
 
+// Petakan endpoint CRUD resource gear ke controller masing-masing
 router.get('/', getGears);
 router.get('/:id', getGearDetail);
 router.post('/', addGear);

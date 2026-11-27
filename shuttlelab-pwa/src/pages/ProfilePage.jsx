@@ -7,13 +7,15 @@ import {
   Info,
 } from 'lucide-react';
 import { useWishlist } from '../hooks/useWishlist';
+import { parseImageList } from '../utils/mediaHelper';
 
 export const ProfilePage = () => {
+  // Ambil data dan aksi pengelolaan wishlist lokal dari custom hook
   const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
 
   return (
     <div className="space-y-4 pb-4">
-      {/* Profil Pemilik / Praktikan */}
+      {/* Kartu identitas praktikan pemilik aplikasi */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm tracking-wider shadow-xs shrink-0">
@@ -41,7 +43,7 @@ export const ProfilePage = () => {
         </div>
       </div>
 
-      {/* Tentang Aplikasi */}
+      {/* Kartu penjelasan singkat fungsi aplikasi ShuttleLab */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2">
         <div className="flex items-center gap-1.5 text-slate-900 font-extrabold text-xs">
           <Info size={15} className="text-emerald-700" />
@@ -52,7 +54,7 @@ export const ProfilePage = () => {
         </p>
       </div>
 
-      {/* Wishlist Offline Storage Section */}
+      {/* Bagian daftar wishlist gear yang tersimpan di localStorage */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-1.5">
@@ -99,9 +101,9 @@ export const ProfilePage = () => {
                   className="flex items-center gap-2.5 min-w-0 flex-1"
                 >
                   <img
-                    src={item.image_url || '/images/placeholder-gear.svg'}
+                    src={parseImageList(item, '/images/placeholder-gear.svg')[0]}
                     alt={item.name}
-                    className="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0"
+                    className="w-12 h-12 rounded-lg object-contain p-1 bg-white border border-slate-100 shrink-0"
                     onError={(e) => {
                       e.target.src = '/images/placeholder-gear.svg';
                     }}

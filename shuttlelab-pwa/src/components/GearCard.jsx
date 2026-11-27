@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
-import { Bookmark } from 'lucide-react';
+import { Bookmark, Images } from 'lucide-react';
 import { useWishlist } from '../hooks/useWishlist';
+import { parseImageList } from '../utils/mediaHelper';
 
 export const GearCard = ({ gear }) => {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const wishlisted = isWishlisted(gear.id);
+
+  // Ambil foto utama dan hitung jumlah foto bila lebih dari satu
+  const imageList = parseImageList(gear, '/images/placeholder-gear.svg');
+  const coverImage = imageList[0];
 
   const handleWishlistClick = (e) => {
     e.preventDefault();
@@ -20,7 +25,7 @@ export const GearCard = ({ gear }) => {
       <div>
         <div className="relative w-full aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
           <img
-            src={gear.image_url || '/images/placeholder-gear.svg'}
+            src={coverImage}
             alt={gear.name}
             className="w-full h-full bg-white object-contain p-2 group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
@@ -28,6 +33,12 @@ export const GearCard = ({ gear }) => {
               e.target.src = '/images/placeholder-gear.svg';
             }}
           />
+          {imageList.length > 1 && (
+            <span className="absolute top-1.5 left-1.5 bg-slate-900/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md inline-flex items-center gap-1 backdrop-blur-xs">
+              <Images size={10} />
+              {imageList.length} foto
+            </span>
+          )}
           <button
             onClick={handleWishlistClick}
             className={`absolute top-1.5 right-1.5 p-1.5 rounded-full backdrop-blur-md transition-all ${

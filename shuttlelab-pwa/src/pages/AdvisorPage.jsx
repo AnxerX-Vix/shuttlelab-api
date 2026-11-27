@@ -18,6 +18,7 @@ export const AdvisorPage = () => {
 
   const levelOptions = ['Pemula', 'Menengah', 'Mahir'];
 
+  // Aturan pakem rekomendasi tarikan dan karakter senar per level
   const stringGuide = {
     Pemula: {
       tension: '22 – 24 lbs',
@@ -36,6 +37,7 @@ export const AdvisorPage = () => {
     },
   };
 
+  // Ambil daftar gear dari API untuk disaring berdasarkan gaya main
   const loadGears = async () => {
     setLoading(true);
     setError(null);
@@ -53,6 +55,7 @@ export const AdvisorPage = () => {
     loadGears();
   }, []);
 
+  // Filter gear cocok gaya main dengan fallback ke seluruh raket jika kosong
   const getRecommendedGears = () => {
     if (!gears.length) return [];
 
@@ -98,7 +101,7 @@ export const AdvisorPage = () => {
 
   return (
     <div className="space-y-4 pb-4">
-      {/* Interactive Questionnaire */}
+      {/* Kuesioner pilihan gaya main dan level bermain */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3.5">
         <div>
           <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
@@ -151,7 +154,7 @@ export const AdvisorPage = () => {
         </div>
       </div>
 
-      {/* String Recommendation Card */}
+      {/* Kartu hasil rekomendasi tension dan jenis senar */}
       <div className="bg-gradient-to-br from-emerald-800 to-teal-900 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
@@ -181,7 +184,7 @@ export const AdvisorPage = () => {
         </div>
       </div>
 
-      {/* Matching Racket & Gear List */}
+      {/* Daftar rekomendasi gear hasil penyaringan dari database */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-1.5">

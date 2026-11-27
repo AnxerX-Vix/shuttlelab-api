@@ -9,6 +9,7 @@ import {
 
 const router = express.Router();
 
+// Petakan endpoint CRUD materi teknik ke controller masing-masing
 router.get('/', getTechniques);
 router.get('/:id', getTechniqueDetail);
 router.post('/', addTechnique);

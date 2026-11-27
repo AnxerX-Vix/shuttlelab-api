@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, AlertCircle, RefreshCw, ChevronRight } from 'lucide-react';
+import { ArrowLeftRight, AlertCircle, RefreshCw, ChevronRight, Lock } from 'lucide-react';
 import { fetchGears } from '../api/apiClient';
+import { parseImageList } from '../utils/mediaHelper';
 
 export const ComparePage = () => {
   const [gears, setGears] = useState([]);
@@ -10,6 +11,7 @@ export const ComparePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Muat katalog gear dan pilih dua produk awal dari kategori yang sama
   const loadGears = async () => {
     setLoading(true);
     setError(null);
@@ -18,8 +20,13 @@ export const ComparePage = () => {
       const list = data || [];
       setGears(list);
       if (list.length > 0) {
-        setGear1Id(String(list[0].id));
-        setGear2Id(String(list[1]?.id || list[0].id));
+        const firstGear = list[0];
+        const sameCatList = list.filter(
+          (g) => String(g.category_id ?? '') === String(firstGear.category_id ?? '')
+        );
+        const secondGear = sameCatList.find((g) => g.id !== firstGear.id) || firstGear;
+        setGear1Id(String(firstGear.id));
+        setGear2Id(String(secondGear.id));
       }
     } catch (err) {
       setError(err.message || 'Gagal memuat data gear dari backend.');
@@ -32,15 +39,45 @@ export const ComparePage = () => {
     loadGears();
   }, []);
 
+  // Cari objek lengkap untuk kedua gear berdasarkan ID dropdown aktif
   const gear1 = gears.find((g) => String(g.id) === String(gear1Id));
-  const gear2 = gears.find((g) => String(g.id) === String(gear2Id));
 
+  // Kunci opsi Gear 2 agar hanya menampilkan kategori yang sama dengan Gear 1
+  const sameCategoryGears = gear1
+    ? gears.filter((g) => String(g.category_id ?? '') === String(gear1.category_id ?? ''))
+    : gears;
+
+  const gear2 =
+    sameCategoryGears.find((g) => String(g.id) === String(gear2Id)) ||
+    sameCategoryGears[0];
+
+  // Otomatis pindah Gear 2 saat user mengganti Gear 1 ke kategori lain
+  const handleGear1Change = (newId) => {
+    setGear1Id(newId);
+    const nextGear1 = gears.find((g) => String(g.id) === String(newId));
+    if (!nextGear1) return;
+
+    const matchingList = gears.filter(
+      (g) => String(g.category_id ?? '') === String(nextGear1.category_id ?? '')
+    );
+    const isGear2Valid = matchingList.some((g) => String(g.id) === String(gear2Id));
+    if (!isGear2Valid) {
+      const fallbackGear2 = matchingList.find((g) => String(g.id) !== String(newId)) || matchingList[0];
+      if (fallbackGear2) {
+        setGear2Id(String(fallbackGear2.id));
+      }
+    }
+  };
+
+  // Tukar posisi perbandingan antara Gear 1 dan Gear 2 dalam kategori yang sama
   const handleSwap = () => {
+    if (!gear2) return;
     const temp = gear1Id;
-    setGear1Id(gear2Id);
+    setGear1Id(String(gear2.id));
     setGear2Id(temp);
   };
 
+  // Pemetaan baris atribut spesifikasi untuk tabel komparasi
   const specsList = [
     { label: 'Kategori', key: (g) => g?.categories?.name || 'Gear' },
     { label: 'Harga', key: (g) => g?.price_range || '-' },
@@ -80,9 +117,12 @@ export const ComparePage = () => {
     );
   }
 
+  const gear1Cover = parseImageList(gear1, '/images/placeholder-gear.svg')[0];
+  const gear2Cover = parseImageList(gear2, '/images/placeholder-gear.svg')[0];
+
   return (
     <div className="space-y-4 pb-4">
-      {/* Selector Controls */}
+      {/* Dropdown pemilih dua gear dengan kategori yang dikunci sama */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2.5">
         <div className="flex items-center justify-between text-xs font-bold text-slate-800">
           <span>Pilih 2 Gear untuk Dibandingkan</span>
@@ -96,6 +136,11 @@ export const ComparePage = () => {
           </button>
         </div>
 
+        <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 w-full">
+          <Lock size={12} className="shrink-0" />
+          <span>Perbandingan dikunci pada kategori yang sama ({gear1?.categories?.name || 'Umum'}).</span>
+        </p>
+
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase">
@@ -103,7 +148,7 @@ export const ComparePage = () => {
             </label>
             <select
               value={gear1Id}
-              onChange={(e) => setGear1Id(e.target.value)}
+              onChange={(e) => handleGear1Change(e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-emerald-600"
             >
               {gears.map((g) => (
@@ -116,14 +161,14 @@ export const ComparePage = () => {
 
           <div>
             <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase">
-              Gear 2
+              Gear 2 (Sekategori)
             </label>
             <select
-              value={gear2Id}
+              value={String(gear2?.id || '')}
               onChange={(e) => setGear2Id(e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-emerald-600"
             >
-              {gears.map((g) => (
+              {sameCategoryGears.map((g) => (
                 <option key={`g2-${g.id}`} value={g.id}>
                   {g.brand} - {g.name}
                 </option>
@@ -133,14 +178,13 @@ export const ComparePage = () => {
         </div>
       </div>
 
-      {/* Side-by-Side Product Cards */}
+      {/* Kartu ringkas kedua gear secara berdampingan */}
       <div className="grid grid-cols-2 gap-2.5">
-        {/* Column 1 */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col justify-between">
           <div>
             <div className="w-full aspect-square bg-white border border-slate-100 rounded-xl overflow-hidden mb-2">
               <img
-                src={gear1?.image_url || '/images/placeholder-gear.svg'}
+                src={gear1Cover}
                 alt={gear1?.name || 'Gear 1'}
                 className="w-full h-full bg-white object-contain p-2"
                 onError={(e) => {
@@ -169,12 +213,11 @@ export const ComparePage = () => {
           )}
         </div>
 
-        {/* Column 2 */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col justify-between">
           <div>
             <div className="w-full aspect-square bg-white border border-slate-100 rounded-xl overflow-hidden mb-2">
               <img
-                src={gear2?.image_url || '/images/placeholder-gear.svg'}
+                src={gear2Cover}
                 alt={gear2?.name || 'Gear 2'}
                 className="w-full h-full bg-white object-contain p-2"
                 onError={(e) => {
@@ -204,7 +247,7 @@ export const ComparePage = () => {
         </div>
       </div>
 
-      {/* Specifications Comparison Table */}
+      {/* Tabel komparasi nilai spesifikasi teknis berbaris */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2.5">
         <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
           Perbandingan Spesifikasi Teknis
@@ -229,7 +272,7 @@ export const ComparePage = () => {
         </div>
       </div>
 
-      {/* Play Character Summary */}
+      {/* Ringkasan karakter bermain kedua gear */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2">
         <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
           Ringkasan Karakter di Lapangan

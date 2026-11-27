@@ -3,6 +3,7 @@ import { getCategories, getCategoryDetail } from '../controllers/categoryControl
 
 const router = express.Router();
 
+// Petakan endpoint baca kategori ke controller
 router.get('/', getCategories);
 router.get('/:id', getCategoryDetail);
 

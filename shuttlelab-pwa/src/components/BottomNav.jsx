@@ -3,8 +3,10 @@ import { Layers, ArrowLeftRight, Sparkles, Activity, User } from 'lucide-react';
 import { useWishlist } from '../hooks/useWishlist';
 
 export const BottomNav = () => {
+  // Baca jumlah wishlist untuk ditampilkan di badge tab Profil
   const { wishlist } = useWishlist();
 
+  // Daftar 5 tab navigasi utama aplikasi
   const navItems = [
     { to: '/gears', label: 'Katalog', icon: Layers },
     { to: '/compare', label: 'Bandingkan', icon: ArrowLeftRight },
@@ -35,6 +37,7 @@ export const BottomNav = () => {
           >
             <div className="relative">
               <Icon size={18} strokeWidth={2.3} />
+              {/* Tampilkan badge angka hanya pada tab yang memiliki nilai numerik */}
               {typeof badge === 'number' && badge > 0 && (
                 <span className="absolute -top-1 -right-2 bg-emerald-600 text-white text-[8px] font-extrabold rounded-full h-3.5 min-w-[14px] px-1 flex items-center justify-center shadow-xs">
                   {badge}

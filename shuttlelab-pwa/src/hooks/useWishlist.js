@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 const STORAGE_KEY = 'shuttlelab_wishlist';
 
 export const useWishlist = () => {
+  // Muat daftar gear tersimpan dari localStorage saat hook pertama kali aktif
   const [wishlist, setWishlist] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -12,6 +13,7 @@ export const useWishlist = () => {
     }
   });
 
+  // Sinkronisasi wishlist ke localStorage dan broadcast event antar tab
   const saveWishlist = (items) => {
     setWishlist(items);
     try {
@@ -22,6 +24,7 @@ export const useWishlist = () => {
     }
   };
 
+  // Dengarkan perubahan wishlist dari tab browser atau komponen lain
   useEffect(() => {
     const handleStorageChange = () => {
       try {
@@ -41,10 +44,12 @@ export const useWishlist = () => {
     };
   }, []);
 
+  // Cek apakah gear tertentu sudah tersimpan di wishlist
   const isWishlisted = (id) => {
     return wishlist.some((item) => Number(item.id) === Number(id));
   };
 
+  // Tambah atau hapus gear dari daftar simpanan wishlist
   const toggleWishlist = (gear) => {
     if (!gear || !gear.id) return;
     const exists = isWishlisted(gear.id);
@@ -57,11 +62,13 @@ export const useWishlist = () => {
     }
   };
 
+  // Hapus satu produk dari daftar wishlist berdasarkan ID
   const removeFromWishlist = (id) => {
     const updated = wishlist.filter((item) => Number(item.id) !== Number(id));
     saveWishlist(updated);
   };
 
+  // Kosongkan seluruh isi wishlist lokal
   const clearWishlist = () => {
     saveWishlist([]);
   };
