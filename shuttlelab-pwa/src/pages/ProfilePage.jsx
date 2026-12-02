@@ -26,7 +26,7 @@ export const ProfilePage = () => {
               Yesaya Sandya Putra Prabaswara
             </h2>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              NIM 21120124120012
+              NIM 21120124130072
             </p>
           </div>
         </div>
